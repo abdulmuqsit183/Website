@@ -17,7 +17,7 @@ const rupees = (value) =>
   }).format(value);
 
 
-// SCROLL TO CALCULATOR
+// NAVIGATION
 
 function scrollToCalculator() {
   $("calculator").scrollIntoView({
@@ -29,61 +29,126 @@ $("navStart").addEventListener("click", scrollToCalculator);
 $("heroStart").addEventListener("click", scrollToCalculator);
 
 
+// AUTOMATIC EQUIPMENT PARAMETERS
+
+const equipmentProfiles = {
+
+  furnace: {
+    temp: 300,
+    reference: 120,
+    flow: 0.50,
+    cp: 1.10,
+    efficiency: 60,
+    emission: 0.716
+  },
+
+  boiler: {
+    temp: 220,
+    reference: 90,
+    flow: 0.35,
+    cp: 1.10,
+    efficiency: 65,
+    emission: 0.716
+  },
+
+  compressor: {
+    temp: 90,
+    reference: 35,
+    flow: 0.25,
+    cp: 1.005,
+    efficiency: 45,
+    emission: 0.716
+  },
+
+  generator: {
+    temp: 350,
+    reference: 120,
+    flow: 0.18,
+    cp: 1.10,
+    efficiency: 55,
+    emission: 0.716
+  },
+
+  oven: {
+    temp: 220,
+    reference: 80,
+    flow: 0.20,
+    cp: 1.05,
+    efficiency: 55,
+    emission: 0.716
+  },
+
+  other: {
+    temp: 180,
+    reference: 30,
+    flow: 0.12,
+    cp: 1.05,
+    efficiency: 50,
+    emission: 0.716
+  }
+
+};
+
+
+// GET AUTOMATIC VALUES
+
+function getAutomaticValues() {
+
+  return equipmentProfiles[$("machineType").value] ||
+    equipmentProfiles.other;
+
+}
+
+
 // DEMO DATA
 
 function setDemo() {
 
-  $("machineName").value = "Furnace A - Demo";
   $("machineType").value = "furnace";
+
   $("application").value = "unsure";
 
-  $("exhaustTemp").value = 180;
-  $("referenceTemp").value = 30;
-
-  $("flowRate").value = 0.12;
-  $("heatCapacity").value = 1.05;
-
-  $("efficiency").value = 55;
   $("hours").value = 8;
 
   $("energyCost").value = 8;
-  $("emissionFactor").value = 0.716;
 
   calculateRecovery();
+
 }
 
 $("loadDemo").addEventListener("click", () => {
+
   setDemo();
+
   scrollToCalculator();
+
 });
 
 $("demoButton").addEventListener("click", setDemo);
 
 
-// INPUT VALIDATION
+// AUTOMATIC RECALCULATION WHEN EQUIPMENT CHANGES
+
+$("machineType").addEventListener("change", () => {
+
+  if (latest) {
+
+    calculateRecovery();
+
+  }
+
+});
+
+
+// VALIDATION
 
 function validateInputs() {
 
-  const name = $("machineName").value.trim();
-
-  const ids = [
-    "exhaustTemp",
-    "referenceTemp",
-    "flowRate",
-    "heatCapacity",
-    "efficiency",
-    "hours",
-    "energyCost",
-    "emissionFactor"
-  ];
+  const ids = ["hours", "energyCost"];
 
   const values = Object.fromEntries(
     ids.map(id => [id, number(id)])
   );
-
-  if (!name) {
-    return "Please enter an equipment or source name.";
-  }
 
   if (
     ids.some(id =>
@@ -91,38 +156,29 @@ function validateInputs() {
       !Number.isFinite(values[id])
     )
   ) {
+
     return "Please enter valid numbers in every field.";
-  }
 
-  if (values.exhaustTemp <= values.referenceTemp) {
-    return "Waste stream temperature must be higher than the reference temperature.";
-  }
-
-  if (values.flowRate <= 0 || values.heatCapacity <= 0) {
-    return "Mass flow rate and specific heat capacity must be greater than zero.";
-  }
-
-  if (values.efficiency <= 0 || values.efficiency > 90) {
-    return "Use a recovery efficiency greater than 0% and no more than 90%.";
   }
 
   if (values.hours <= 0 || values.hours > 24) {
+
     return "Operating hours must be greater than 0 and no more than 24.";
+
   }
 
-  if (values.energyCost < 0 || values.emissionFactor < 0) {
-    return "Energy value and emissions factor cannot be negative.";
-  }
+  if (values.energyCost < 0) {
 
-  if (values.exhaustTemp > 1500 || values.referenceTemp < -50) {
-    return "Please check the temperature range.";
+    return "Energy value cannot be negative.";
+
   }
 
   return null;
+
 }
 
 
-// CALCULATE RECOVERY
+// FORM SUBMISSION
 
 $("heatForm").addEventListener("submit", (event) => {
 
@@ -132,6 +188,8 @@ $("heatForm").addEventListener("submit", (event) => {
 
 });
 
+
+// MAIN CALCULATION
 
 function calculateRecovery() {
 
@@ -144,11 +202,12 @@ function calculateRecovery() {
     $("errorMsg").textContent = error;
 
     return;
+
   }
 
-  const r = {
+  const p = getAutomaticValues();
 
-    name: $("machineName").value.trim(),
+  const r = {
 
     type: $("machineType").value,
 
@@ -156,36 +215,32 @@ function calculateRecovery() {
 
     application: $("application").value,
 
-    temp: number("exhaustTemp"),
+    temp: p.temp,
 
-    reference: number("referenceTemp"),
+    reference: p.reference,
 
-    flow: number("flowRate"),
+    flow: p.flow,
 
-    cp: number("heatCapacity"),
+    cp: p.cp,
 
-    efficiency: number("efficiency") / 100,
+    efficiency: p.efficiency / 100,
 
     hours: number("hours"),
 
     price: number("energyCost"),
 
-    emission: number("emissionFactor")
+    emission: p.emission
 
   };
 
 
-  // HEAT CALCULATION
-
-  // Q = Mass flow rate × Specific heat × Temperature difference
-
-  // kJ/s = kW
+  // AVAILABLE HEAT RATE (kW)
 
   r.availableHeat =
     r.flow * r.cp * (r.temp - r.reference);
 
 
-  // RECOVERABLE POWER
+  // RECOVERABLE THERMAL POWER
 
   r.recoveredPower =
     r.availableHeat * r.efficiency;
@@ -203,9 +258,7 @@ function calculateRecovery() {
     r.dailyEnergy * 365;
 
 
-  // FINANCIAL CALCULATIONS
-
-  // Assumes recovered heat displaces equivalent purchased energy.
+  // COST SAVINGS
 
   r.dailySavings =
     r.dailyEnergy * r.price;
@@ -217,7 +270,7 @@ function calculateRecovery() {
     r.yearlyEnergy * r.price;
 
 
-  // CARBON CALCULATIONS
+  // CARBON EMISSIONS
 
   r.dailyCarbon =
     r.dailyEnergy * r.emission;
@@ -269,15 +322,52 @@ function displayResults() {
     `${fmt(r.yearlyCarbon)} kg`;
 
 
+  // AUTOMATIC TECHNICAL DETAILS
+
   $("calculationNote").textContent =
 
-    `For ${r.name}, the estimated available heat rate is ${fmt(r.availableHeat)} kW. ` +
+    `Automatic estimates for ${r.typeLabel}: ` +
 
-    `Applying ${(r.efficiency * 100).toFixed(1)}% assumed recovery efficiency gives ` +
+    `waste stream temperature ${r.temp} °C; ` +
 
-    `${fmt(r.recoveredPower)} kW of recoverable thermal power. Benefits assume the recovered ` +
+    `useful outlet/reference temperature ${r.reference} °C; ` +
 
-    `energy displaces purchased energy at the entered rate.`;
+    `mass flow rate ${r.flow} kg/s; ` +
+
+    `specific heat capacity ${r.cp} kJ/kg·°C; ` +
+
+    `estimated recovery efficiency ${(r.efficiency * 100).toFixed(1)}%; ` +
+
+    `electricity emissions factor ${r.emission} kg CO₂/kWh. ` +
+
+    `Estimated available heat rate: ${fmt(r.availableHeat)} kW; ` +
+
+    `recoverable thermal power: ${fmt(r.recoveredPower)} kW. ` +
+
+    `These are illustrative equipment-profile assumptions, not measured plant values.`;
+
+
+  // DASHBOARD
+
+  $("dPower").textContent =
+    `${fmt(r.recoveredPower)} kW`;
+
+  $("dEnergy").textContent =
+    `${fmt(r.dailyEnergy)} kWh`;
+
+  $("dSavings").textContent =
+    rupees(r.dailySavings);
+
+  $("dCarbon").textContent =
+    `${fmt(r.dailyCarbon)} kg`;
+
+
+  $("lastUpdated").textContent =
+    `Last calculated: ${new Date().toLocaleString("en-IN")} · ${r.typeLabel}`;
+
+  $("dashboardStatus").textContent =
+    "Analysis complete";
+
 
   // CHART SUMMARY
 
@@ -288,6 +378,8 @@ function displayResults() {
     `${fmt(r.monthlyEnergy)} kWh`;
 
 
+  // OTHER FEATURES
+
   generateRecommendations(r);
 
   drawChart(r.dailyEnergy);
@@ -295,7 +387,7 @@ function displayResults() {
 }
 
 
-// RECOVERY TECHNOLOGY DATABASE
+// RECOVERY RECOMMENDATIONS
 
 const recommendationCatalog = [
 
@@ -314,8 +406,7 @@ const recommendationCatalog = [
       "Check stream cleanliness, corrosion, fouling, temperature approach and pressure drop.",
 
     min: 40,
-    max: 1000,
-    score: 0
+    max: 1000
   },
 
   {
@@ -333,8 +424,7 @@ const recommendationCatalog = [
       "Check flue-gas dew point, corrosion risk, draft and the boiler/furnace operating profile.",
 
     min: 100,
-    max: 1000,
-    score: 0
+    max: 1000
   },
 
   {
@@ -352,8 +442,7 @@ const recommendationCatalog = [
       "Requires suitable high-temperature exhaust, steady heat supply and a nearby steam/hot-water demand.",
 
     min: 250,
-    max: 1000,
-    score: 0
+    max: 1000
   },
 
   {
@@ -371,8 +460,7 @@ const recommendationCatalog = [
       "Assess temperature, continuous heat quantity, cooling availability, project cost and vendor performance.",
 
     min: 90,
-    max: 450,
-    score: 0
+    max: 450
   },
 
   {
@@ -390,8 +478,7 @@ const recommendationCatalog = [
       "Check source and required sink temperatures, electricity use, coefficient of performance and operating hours.",
 
     min: 20,
-    max: 120,
-    score: 0
+    max: 120
   },
 
   {
@@ -409,115 +496,109 @@ const recommendationCatalog = [
       "Usually has relatively low conversion efficiency; compare practical output and cost before selecting.",
 
     min: 80,
-    max: 600,
-    score: 0
+    max: 600
   }
 
 ];
 
 
-// SMART RECOVERY RECOMMENDATIONS
+// GENERATE RECOMMENDATIONS
 
 function generateRecommendations(r) {
 
   const desired = r.application;
 
-  const scored = recommendationCatalog.map(item => {
+  const scored = recommendationCatalog
 
-    let score = 0;
+    .map(item => {
 
-    // TEMPERATURE MATCHING
-
-    if (r.temp >= item.min && r.temp <= item.max) {
-      score += 3;
-    }
-
-    else if (
-      r.temp >= item.min * 0.75 &&
-      r.temp <= item.max * 1.2
-    ) {
-      score += 1;
-    }
+      let score = 0;
 
 
-    // APPLICATION MATCHING
+      // TEMPERATURE MATCHING
 
-    if (
-      desired === "water" &&
-      ["exchanger", "heatpump"].includes(item.id)
-    ) {
-      score += 3;
-    }
+      if (r.temp >= item.min && r.temp <= item.max) {
 
-    if (
-      desired === "preheat" &&
-      ["exchanger", "economizer"].includes(item.id)
-    ) {
-      score += 3;
-    }
+        score += 3;
 
-    if (
-      desired === "steam" &&
-      ["boiler", "exchanger"].includes(item.id)
-    ) {
-      score += 3;
-    }
+      } else if (
+        r.temp >= item.min * 0.75 &&
+        r.temp <= item.max * 1.2
+      ) {
 
-    if (
-      desired === "power" &&
-      ["orc", "thermo"].includes(item.id)
-    ) {
-      score += 3;
-    }
+        score += 1;
 
-    if (
-      desired === "unsure" &&
-      ["exchanger", "economizer"].includes(item.id)
-    ) {
-      score += 1;
-    }
+      }
 
 
-    // EQUIPMENT MATCHING
+      // APPLICATION MATCHING
 
-    if (
-      r.type === "boiler" &&
-      item.id === "economizer"
-    ) {
-      score += 2;
-    }
+      if (
+        desired === "water" &&
+        ["exchanger", "heatpump"].includes(item.id)
+      ) score += 3;
 
-    if (
-      ["furnace", "oven"].includes(r.type) &&
-      ["exchanger", "economizer", "boiler"].includes(item.id)
-    ) {
-      score += 1;
-    }
 
-    if (
-      r.type === "compressor" &&
-      item.id === "heatpump"
-    ) {
-      score += 2;
-    }
+      if (
+        desired === "preheat" &&
+        ["exchanger", "economizer"].includes(item.id)
+      ) score += 3;
 
-    if (
-      r.type === "generator" &&
-      item.id === "exchanger"
-    ) {
-      score += 1;
-    }
 
-    return {
-      ...item,
-      score
-    };
+      if (
+        desired === "steam" &&
+        ["boiler", "exchanger"].includes(item.id)
+      ) score += 3;
 
-  })
 
-  .filter(item => item.score > 0)
+      if (
+        desired === "power" &&
+        ["orc", "thermo"].includes(item.id)
+      ) score += 3;
 
-  .sort((a, b) => b.score - a.score);
+
+      if (
+        desired === "unsure" &&
+        ["exchanger", "economizer"].includes(item.id)
+      ) score += 1;
+
+
+      // EQUIPMENT MATCHING
+
+      if (
+        r.type === "boiler" &&
+        item.id === "economizer"
+      ) score += 2;
+
+
+      if (
+        ["furnace", "oven"].includes(r.type) &&
+        ["exchanger", "economizer", "boiler"].includes(item.id)
+      ) score += 1;
+
+
+      if (
+        r.type === "compressor" &&
+        item.id === "heatpump"
+      ) score += 2;
+
+
+      if (
+        r.type === "generator" &&
+        item.id === "exchanger"
+      ) score += 1;
+
+
+      return {
+        ...item,
+        score
+      };
+
+    })
+
+    .filter(item => item.score > 0)
+
+    .sort((a, b) => b.score - a.score);
 
 
   const list = $("recommendationsList");
@@ -541,13 +622,6 @@ function generateRecommendations(r) {
       index === 0
         ? "BEST PRELIMINARY MATCH"
         : `OPTION ${index + 1}`;
-
-
-    const why = item.score >= 6
-
-      ? "Good initial match for the entered temperature, equipment and preferred use."
-
-      : "Potential option; confirm feasibility with site-specific engineering data.";
 
 
     card.innerHTML = `
@@ -602,7 +676,7 @@ function generateRecommendations(r) {
 }
 
 
-// SEVEN-DAY ENERGY PROJECTION
+// ENERGY PROJECTION CHART
 
 function drawChart(dailyEnergy = 0) {
 
@@ -616,9 +690,11 @@ function drawChart(dailyEnergy = 0) {
 
   const dpr = window.devicePixelRatio || 1;
 
+
   canvas.width = width * dpr;
 
   canvas.height = height * dpr;
+
 
   const ctx = canvas.getContext("2d");
 
@@ -634,11 +710,18 @@ function drawChart(dailyEnergy = 0) {
     bottom: 34
   };
 
-  const plotW = width - pad.left - pad.right;
 
-  const plotH = height - pad.top - pad.bottom;
+  const plotW =
+    width - pad.left - pad.right;
 
-  const max = dailyEnergy > 0 ? dailyEnergy * 1.25 : 10;
+  const plotH =
+    height - pad.top - pad.bottom;
+
+
+  const max =
+    dailyEnergy > 0
+      ? dailyEnergy * 1.25
+      : 10;
 
 
   ctx.font = "11px DM Sans, Arial";
@@ -654,7 +737,8 @@ function drawChart(dailyEnergy = 0) {
 
   for (let i = 0; i <= 4; i++) {
 
-    const y = pad.top + plotH * i / 4;
+    const y =
+      pad.top + plotH * i / 4;
 
     ctx.beginPath();
 
@@ -663,6 +747,7 @@ function drawChart(dailyEnergy = 0) {
     ctx.lineTo(width - pad.right, y);
 
     ctx.stroke();
+
 
     ctx.textAlign = "right";
 
@@ -675,7 +760,7 @@ function drawChart(dailyEnergy = 0) {
   }
 
 
-  // BAR CHART
+  // DAYS
 
   const days = [
     "Day 1",
@@ -693,6 +778,7 @@ function drawChart(dailyEnergy = 0) {
     const x =
       pad.left + plotW * (i + 0.5) / 7;
 
+
     const barH =
       dailyEnergy > 0
         ? (dailyEnergy / max) * plotH
@@ -704,6 +790,7 @@ function drawChart(dailyEnergy = 0) {
       ctx.fillStyle = "#45ddc8";
 
       ctx.beginPath();
+
 
       if (ctx.roundRect) {
 
@@ -771,25 +858,24 @@ function resetForm() {
 
   latest = null;
 
+
   $("results").classList.add("hidden");
 
   $("emptyResults").classList.remove("hidden");
+
 
   $("recommendationsList").classList.add("hidden");
 
   $("recommendationIntro").classList.remove("hidden");
 
 
-  ["dPower","dEnergy","dCarbon"].forEach(id => {
+  $("dPower").textContent = "— kW";
 
-    $(id).textContent =
-      id === "dPower"
-        ? "— kW"
-        : id === "dEnergy"
-          ? "— kWh"
-          : "— kg";
+  $("dEnergy").textContent = "— kWh";
 
-  });
+  $("dCarbon").textContent = "— kg";
+
+  $("dSavings").textContent = "₹—";
 
 
   $("lastUpdated").textContent =
@@ -798,31 +884,41 @@ function resetForm() {
   $("dashboardStatus").textContent =
     "Awaiting analysis";
 
+
   $("chartDaily").textContent = "— kWh";
 
   $("chartMonthly").textContent = "— kWh";
+
 
   drawChart(0);
 
 }
 
-
 $("resetButton").addEventListener("click", resetForm);
 
 
-// PRINT / SAVE PDF
+// PRINT REPORT
 
 $("printReport").addEventListener("click", () => {
+
   window.print();
+
 });
 
 
-// RESPONSIVE CHART
+// RESIZE CHART
 
 window.addEventListener("resize", () => {
+
   drawChart(latest ? latest.dailyEnergy : 0);
+
 });
 
+
+// INITIALIZE
+
 window.addEventListener("load", () => {
+
   drawChart(0);
+
 });

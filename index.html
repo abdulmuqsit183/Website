@@ -11,397 +11,445 @@
 
 <header class="site-header">
   <div class="container nav-wrap">
-    <a class="brand" href="#home">
+    <a class="brand" href="#home" aria-label="HEATWISE home">
       <span class="brand-mark">♨</span> HEAT<span>WISE</span>
     </a>
 
-    <nav>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard">Dashboard</a>
       <a href="#calculator">Calculator</a>
       <a href="#recommendations">Recommendations</a>
       <a href="#method">Method</a>
     </nav>
 
     <button class="btn btn-small" id="navStart">
-      Start analysis →
+      Start analysis <span>→</span>
     </button>
   </div>
 </header>
 
 <main>
 
-<!-- HERO SECTION -->
+  <section class="hero container" id="home">
+    <div class="hero-copy">
+      <p class="eyebrow">SMART INDUSTRIAL ENERGY ANALYSIS</p>
 
-<section class="hero container" id="home">
+      <h1>
+        Recover waste heat.<br>
+        <span>Reuse valuable energy.</span>
+      </h1>
 
-  <div class="hero-copy">
+      <p class="hero-text">
+        Estimate the heat leaving industrial equipment,
+        explore practical recovery technologies and understand
+        the potential energy, cost and emissions benefits.
+      </p>
 
-    <p class="eyebrow">SMART INDUSTRIAL ENERGY ANALYSIS</p>
+      <div class="hero-actions">
+        <button class="btn" id="heroStart">
+          Analyse waste heat <span>→</span>
+        </button>
 
-    <h1>
-      Recover waste heat.<br>
-      <span>Reuse valuable energy.</span>
-    </h1>
+        <button class="btn btn-outline" id="loadDemo">
+          Load demo data
+        </button>
+      </div>
 
-    <p class="hero-text">
-      Estimate the heat leaving industrial equipment,
-      explore practical recovery technologies and understand
-      the potential energy, cost and emissions benefits.
-    </p>
-
-    <div class="hero-actions">
-
-      <button class="btn" id="heroStart">
-        Analyse waste heat →
-      </button>
-
-      <button class="btn btn-outline" id="loadDemo">
-        Load demo data
-      </button>
-
-    </div>
-
-    <p class="micro-note">
-      Software-based decision-support prototype · Uses user-entered or sample data
-    </p>
-
-  </div>
-
-</section>
-
-<!-- CALCULATOR -->
-
-<section class="container section" id="calculator">
-
-  <div class="section-heading">
-
-    <div>
-      <p class="eyebrow">WASTE HEAT ASSESSMENT</p>
-      <h2>Waste heat calculator</h2>
-
-      <p class="section-intro">
-        Enter operating data. Use measured plant data where available;
-        demo values are only examples.
+      <p class="micro-note">
+        Software-based decision-support prototype · Uses user-entered or sample data
       </p>
     </div>
 
-  </div>
+    <aside class="hero-panel">
+      <div class="orb">♨</div>
 
-  <div class="calc-layout">
+      <p class="eyebrow">THE OPPORTUNITY</p>
 
-    <form class="panel" id="heatForm" novalidate>
+      <h2>Waste heat is a resource that can be put to work.</h2>
 
-      <div class="form-grid">
-
-        <div class="field full">
-          <label for="machineName">Equipment / source name</label>
-          <input id="machineName" value="Furnace A" maxlength="60" required>
-        </div>
-
-        <div class="field">
-          <label for="machineType">Equipment type</label>
-
-          <select id="machineType">
-            <option value="furnace">Industrial furnace</option>
-            <option value="boiler">Boiler / flue gas</option>
-            <option value="compressor">Air compressor</option>
-            <option value="generator">Diesel generator</option>
-            <option value="oven">Industrial oven / dryer</option>
-            <option value="other">Other equipment</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="application">Preferred heat use</label>
-
-          <select id="application">
-            <option value="water">Hot water / washing</option>
-            <option value="preheat">Process or air preheating</option>
-            <option value="steam">Steam / process heating</option>
-            <option value="power">Electricity generation</option>
-            <option value="unsure">Not sure — recommend one</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="exhaustTemp">Waste stream temperature (°C)</label>
-          <input type="number" id="exhaustTemp" value="180" min="-50" max="1500" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="referenceTemp">Useful outlet / reference temperature (°C)</label>
-          <input type="number" id="referenceTemp" value="30" min="-50" max="1400" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="flowRate">Mass flow rate (kg/s)</label>
-          <input type="number" id="flowRate" value="0.12" min="0.000001" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="heatCapacity">Specific heat capacity (kJ/kg·°C)</label>
-          <input type="number" id="heatCapacity" value="1.05" min="0.000001" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="efficiency">Estimated recovery efficiency (%)</label>
-          <input type="number" id="efficiency" value="55" min="1" max="90" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="hours">Operating hours per day</label>
-          <input type="number" id="hours" value="8" min="0.1" max="24" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="energyCost">Value of displaced energy (₹/kWh)</label>
-          <input type="number" id="energyCost" value="8" min="0" step="any" required>
-        </div>
-
-        <div class="field">
-          <label for="emissionFactor">Displaced electricity emissions (kg CO₂/kWh)</label>
-          <input type="number" id="emissionFactor" value="0.716" min="0" step="any" required>
-        </div>
-
-      </div>
-
-      <div class="form-actions">
-
-        <button type="submit" class="btn">
-          Calculate recovery →
-        </button>
-
-        <button type="button" class="btn btn-outline" id="demoButton">
-          Use demo values
-        </button>
-
-        <button type="button" class="text-button" id="resetButton">
-          Reset
-        </button>
-
-      </div>
-
-      <p class="error" id="errorMsg" role="alert"></p>
-
-      <p class="form-footnote">
-        The reference temperature represents the assumed minimum
-        temperature to which the stream could be cooled. Actual safe
-        limits depend on the process, materials and condensation/corrosion risks.
+      <p>
+        Recover suitable heat for water heating, process preheating,
+        steam generation or other useful applications.
       </p>
 
-    </form>
+      <div class="hero-tags">
+        <span>Energy efficiency</span>
+        <span>Cost awareness</span>
+        <span>Lower emissions</span>
+      </div>
+    </aside>
+  </section>
 
 
-    <!-- RESULTS -->
+  <!-- DASHBOARD -->
 
-    <aside class="panel result-panel">
+  <section class="container section" id="dashboard">
 
-      <p class="eyebrow">YOUR ESTIMATE</p>
-      <h3>Recovery results</h3>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">AT A GLANCE</p>
+        <h2>Analysis dashboard</h2>
+      </div>
 
-      <div id="emptyResults" class="empty-state">
-        <span>⌁</span>
-        <p>
-          Enter equipment details and select
-          <b>Calculate recovery</b> to see the estimated results.
+      <span class="status-pill" id="dashboardStatus">
+        Awaiting analysis
+      </span>
+    </div>
+
+    <div class="stats-grid">
+
+      <article class="stat-card">
+        <span class="stat-icon">♨</span>
+        <p>Estimated recoverable thermal power</p>
+        <strong id="dPower">— kW</strong>
+        <small>Average while operating</small>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">↗</span>
+        <p>Potential daily recovered energy</p>
+        <strong id="dEnergy">— kWh</strong>
+        <small>Based on operating hours</small>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">₹</span>
+        <p>Potential daily cost benefit</p>
+        <strong id="dSavings">₹—</strong>
+        <small>Assumes equivalent energy displacement</small>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">◎</span>
+        <p>Potential daily CO₂ avoided</p>
+        <strong id="dCarbon">— kg</strong>
+        <small>Based on estimated emissions factor</small>
+      </article>
+
+    </div>
+
+    <p class="updated" id="lastUpdated">
+      Run a calculation to populate the dashboard.
+    </p>
+
+  </section>
+
+
+  <!-- CALCULATOR -->
+
+  <section class="container section" id="calculator">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">WASTE HEAT ASSESSMENT</p>
+        <h2>Waste heat calculator</h2>
+
+        <p class="section-intro">
+          Select equipment type. Technical parameters are estimated
+          automatically; operating hours and energy cost remain editable.
         </p>
       </div>
+    </div>
 
-      <div id="results" class="hidden">
+    <div class="calc-layout">
 
-        <div class="result-grid">
+      <form class="panel" id="heatForm" novalidate>
 
-          <div class="result-box">
-            <small>Available heat rate</small>
-            <strong id="rAvailable">—</strong>
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="machineType">Equipment type</label>
+
+            <select id="machineType">
+              <option value="furnace">Industrial furnace</option>
+              <option value="boiler">Boiler / flue gas</option>
+              <option value="compressor">Air compressor</option>
+              <option value="generator">Diesel generator</option>
+              <option value="oven">Industrial oven / dryer</option>
+              <option value="other">Other equipment</option>
+            </select>
           </div>
 
-          <div class="result-box highlight">
-            <small>Recoverable thermal power</small>
-            <strong id="rPower">—</strong>
+          <div class="field">
+            <label for="application">Preferred heat use</label>
+
+            <select id="application">
+              <option value="water">Hot water / washing</option>
+              <option value="preheat">Process or air preheating</option>
+              <option value="steam">Steam / process heating</option>
+              <option value="power">Electricity generation</option>
+              <option value="unsure">Not sure — recommend one</option>
+            </select>
           </div>
 
-          <div class="result-box">
-            <small>Daily recovered energy</small>
-            <strong id="rDaily">—</strong>
+          <div class="field">
+            <label for="hours">Operating hours per day</label>
+            <input type="number" id="hours" value="8" min="0.1" max="24" step="any" required>
           </div>
 
-          <div class="result-box">
-            <small>Monthly recovered energy</small>
-            <strong id="rMonthly">—</strong>
-          </div>
-
-          <div class="result-box">
-            <small>Estimated monthly benefit</small>
-            <strong id="rMonthlyRs">—</strong>
-          </div>
-
-          <div class="result-box">
-            <small>Estimated yearly benefit</small>
-            <strong id="rYearlyRs">—</strong>
-          </div>
-
-          <div class="result-box">
-            <small>Daily CO₂ potentially avoided</small>
-            <strong id="rCarbon">—</strong>
-          </div>
-
-          <div class="result-box">
-            <small>Estimated yearly CO₂ avoided</small>
-            <strong id="rYearCarbon">—</strong>
+          <div class="field">
+            <label for="energyCost">Value of displaced energy (₹/kWh)</label>
+            <input type="number" id="energyCost" value="8" min="0" step="any" required>
           </div>
 
         </div>
 
-        <p class="result-explain" id="calculationNote"></p>
+        <div class="form-actions">
 
-        <button type="button" class="btn btn-full" id="printReport">
-          Print / save report as PDF
-        </button>
+          <button type="submit" class="btn">
+            Calculate recovery <span>→</span>
+          </button>
 
-      </div>
+          <button type="button" class="btn btn-outline" id="demoButton">
+            Use demo values
+          </button>
 
-    </aside>
+          <button type="button" class="text-button" id="resetButton">
+            Reset
+          </button>
 
-  </div>
+        </div>
 
-</section>
+        <p class="error" id="errorMsg" role="alert"></p>
+
+        <p class="form-footnote">
+          Technical parameters are automatically estimated from the selected
+          equipment type. These are illustrative assumptions, not live sensor
+          readings; verify actual plant conditions before making engineering decisions.
+        </p>
+
+      </form>
 
 
-<!-- RECOVERY RECOMMENDATIONS -->
+      <!-- RESULTS -->
 
-<section class="container section" id="recommendations">
+      <aside class="panel result-panel">
 
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">POTENTIAL NEXT STEPS</p>
-      <h2>Recovery recommendations</h2>
+        <p class="eyebrow">YOUR ESTIMATE</p>
+        <h3>Recovery results</h3>
 
-      <p class="section-intro">
-        Recommendations are screened using temperature,
-        equipment type and the preferred use you selected.
-      </p>
+        <div id="emptyResults" class="empty-state">
+          <span>⌁</span>
+          <p>
+            Select equipment type and click
+            <b>Calculate recovery</b> to see the estimated results.
+          </p>
+        </div>
+
+        <div id="results" class="hidden">
+
+          <div class="result-grid">
+
+            <div class="result-box">
+              <small>Available heat rate</small>
+              <strong id="rAvailable">—</strong>
+            </div>
+
+            <div class="result-box highlight">
+              <small>Recoverable thermal power</small>
+              <strong id="rPower">—</strong>
+            </div>
+
+            <div class="result-box">
+              <small>Daily recovered energy</small>
+              <strong id="rDaily">—</strong>
+            </div>
+
+            <div class="result-box">
+              <small>Monthly recovered energy</small>
+              <strong id="rMonthly">—</strong>
+            </div>
+
+            <div class="result-box">
+              <small>Estimated monthly benefit</small>
+              <strong id="rMonthlyRs">—</strong>
+            </div>
+
+            <div class="result-box">
+              <small>Estimated yearly benefit</small>
+              <strong id="rYearlyRs">—</strong>
+            </div>
+
+            <div class="result-box">
+              <small>Daily CO₂ potentially avoided</small>
+              <strong id="rCarbon">—</strong>
+            </div>
+
+            <div class="result-box">
+              <small>Estimated yearly CO₂ avoided</small>
+              <strong id="rYearCarbon">—</strong>
+            </div>
+
+          </div>
+
+          <p class="result-explain" id="calculationNote"></p>
+
+          <button type="button" class="btn btn-full" id="printReport">
+            Print / save report as PDF
+          </button>
+
+        </div>
+
+      </aside>
+
     </div>
-  </div>
 
-  <div id="recommendationIntro" class="panel empty-state">
-    <span>✧</span>
-    <p>
-      Calculate a scenario to receive ranked recovery options
-      and practical checks.
-    </p>
-  </div>
-
-  <div id="recommendationsList" class="recommendation-grid hidden"></div>
-
-</section>
+  </section>
 
 
-<!-- ENERGY PROJECTION -->
+  <!-- RECOMMENDATIONS -->
 
-<section class="container section" id="projection">
+  <section class="container section" id="recommendations">
 
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">ENERGY OUTLOOK</p>
-      <h2>Potential energy over time</h2>
-
-      <p class="section-intro">
-        A simple projection assuming the same operating conditions each day.
-      </p>
-    </div>
-  </div>
-
-  <div class="panel chart-panel">
-
-    <div class="chart-summary">
-
+    <div class="section-heading">
       <div>
-        <small>Daily estimate</small>
-        <strong id="chartDaily">— kWh</strong>
-      </div>
+        <p class="eyebrow">POTENTIAL NEXT STEPS</p>
+        <h2>Recovery recommendations</h2>
 
+        <p class="section-intro">
+          Recommendations are screened using temperature, equipment type
+          and the preferred use you selected.
+        </p>
+      </div>
+    </div>
+
+    <div id="recommendationIntro" class="panel empty-state">
+      <span>✧</span>
+      <p>
+        Calculate a scenario to receive ranked recovery options
+        and practical checks.
+      </p>
+    </div>
+
+    <div id="recommendationsList" class="recommendation-grid hidden"></div>
+
+    <div class="notice">
+      <b>Engineering check:</b> Final technology selection requires a site survey.
+      Consider heat demand, distance to the heat user, stream cleanliness,
+      pressure drop, materials, corrosion, safety, maintenance and installation cost.
+    </div>
+
+  </section>
+
+
+  <!-- ENERGY PROJECTION -->
+
+  <section class="container section" id="projection">
+
+    <div class="section-heading">
       <div>
-        <small>30-day estimate</small>
-        <strong id="chartMonthly">— kWh</strong>
+        <p class="eyebrow">ENERGY OUTLOOK</p>
+        <h2>Potential energy over time</h2>
+
+        <p class="section-intro">
+          A simple projection assuming the same operating conditions each day.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel chart-panel">
+
+      <div class="chart-summary">
+
+        <div>
+          <small>Daily estimate</small>
+          <strong id="chartDaily">— kWh</strong>
+        </div>
+
+        <div>
+          <small>30-day estimate</small>
+          <strong id="chartMonthly">— kWh</strong>
+        </div>
+
       </div>
 
+      <canvas
+        id="trendChart"
+        aria-label="Projected recovered energy for seven days"
+        role="img">
+      </canvas>
+
+      <p class="micro-note">
+        This is a constant-condition projection, not live monitoring or historical plant data.
+      </p>
+
     </div>
 
-    <canvas id="trendChart"
-      aria-label="Projected recovered energy for seven days"
-      role="img">
-    </canvas>
-
-    <p class="micro-note">
-      This is a constant-condition projection, not live monitoring or historical plant data.
-    </p>
-
-  </div>
-
-</section>
+  </section>
 
 
-<!-- METHODOLOGY -->
+  <!-- FORMULAS -->
 
-<section class="container section" id="method">
+  <section class="container section" id="method">
 
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">TRANSPARENT CALCULATION</p>
-      <h2>How HEATWISE estimates recovery</h2>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">TRANSPARENT CALCULATION</p>
+        <h2>How HEATWISE estimates recovery</h2>
+      </div>
     </div>
-  </div>
 
-  <div class="method-grid">
+    <div class="method-grid">
 
-    <article class="panel">
-      <span class="step">01</span>
-      <h3>Available heat rate</h3>
-      <div class="formula">Q̇ = ṁ × Cp × (T₁ − T₂)</div>
-      <p>
-        Mass flow rate × specific heat capacity × temperature difference.
-        With Cp in kJ/kg·°C, the result is kW.
-      </p>
-    </article>
+      <article class="panel">
+        <span class="step">01</span>
+        <h3>Available heat rate</h3>
 
-    <article class="panel">
-      <span class="step">02</span>
-      <h3>Recoverable thermal power</h3>
-      <div class="formula">Pᵣ = Q̇ × η</div>
-      <p>
-        Available heat rate multiplied by the assumed recovery efficiency.
-      </p>
-    </article>
+        <div class="formula">
+          Q̇ = ṁ × Cp × (T₁ − T₂)
+        </div>
 
-    <article class="panel">
-      <span class="step">03</span>
-      <h3>Energy and benefits</h3>
-      <div class="formula">E = Pᵣ × operating hours</div>
-      <p>
-        Estimated energy is multiplied by the entered energy value
-        and emissions factor to estimate potential benefits.
-      </p>
-    </article>
-    <article class="panel">
-    <span class="step">04</span>
-    <h3>Monthly Cost Savings</h3>
-    <div class="formula">Sₘ = Eₘ × C</div>
-    <p>
-        Monthly cost savings = Monthly recovered energy
-        × Energy cost per kWh.
-    </p>
-    </article>
-    
-</div>
-  </div>
+        <p>
+          Mass flow rate × specific heat capacity × temperature difference.
+          With Cp in kJ/kg·°C, the result is kW.
+        </p>
+      </article>
 
-</section>
+      <article class="panel">
+        <span class="step">02</span>
+        <h3>Recoverable thermal power</h3>
+
+        <div class="formula">
+          Pᵣ = Q̇ × η
+        </div>
+
+        <p>
+          Available heat rate multiplied by the assumed recovery efficiency.
+        </p>
+      </article>
+
+      <article class="panel">
+        <span class="step">03</span>
+        <h3>Energy and benefits</h3>
+
+        <div class="formula">
+          E = Pᵣ × operating hours
+        </div>
+
+        <p>
+          Estimated energy is multiplied by the entered energy value
+          and emissions factor to estimate potential benefits.
+        </p>
+      </article>
+
+    </div>
+
+    <div class="notice">
+      <b>Important assumptions:</b> This is a preliminary estimate, not a
+      heat-transfer equipment design. It assumes steady flow, constant
+      specific heat capacity and that the recovered thermal energy can
+      displace an equivalent amount of purchased energy. Actual savings
+      may be lower due to demand mismatch, system losses, downtime and
+      project costs. No payback period is calculated because capital and
+      maintenance costs are not included.
+    </div>
+
+  </section>
 
 </main>
 
 
 <footer>
-
   <div class="container footer-inner">
 
     <a class="brand" href="#home">
@@ -417,7 +465,6 @@
     </small>
 
   </div>
-
 </footer>
 
 <script src="script.js"></script>
