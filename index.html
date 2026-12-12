@@ -1,322 +1,228 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEATWISE | Waste Heat Recovery</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HEATWISE estimates industrial waste heat recovery potential, energy savings and suitable recovery technologies.">
+  <title>HEATWISE | Industrial Waste Heat Analysis</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-<header>
-    <div class="logo">HEAT<span>WISE</span></div>
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#calculator">Calculator</a>
-        <a href="#results">Results</a>
-        <a href="#tolerance">Tolerance</a>
-        <a href="#recommendations">Recommendations</a>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="#home" aria-label="HEATWISE home"><span class="brand-mark">♨</span> HEAT<span>WISE</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#tolerance">Tolerance</a>
+      <a href="#recommendations">Recommendations</a>
+      <a href="#method">Method</a>
     </nav>
+    <button class="btn btn-small" id="navStart">Start analysis <span>→</span></button>
+  </div>
 </header>
 
-<section class="hero" id="home">
-    <h1>Recover Waste Heat.<br><span>Save Energy.</span></h1>
-    <p>
-        An intelligent estimation platform for industrial waste heat recovery,
-        energy savings and emission reduction.
-    </p>
-    <a href="#calculator" class="button">Calculate Recovery</a>
-</section>
+<main>
+  <section class="hero container" id="home">
+    <div class="hero-copy">
+      <p class="eyebrow">SMART INDUSTRIAL ENERGY ANALYSIS</p>
+      <h1>Recover waste heat.<br><span>Reuse valuable energy.</span></h1>
+      <p class="hero-text">Estimate the heat leaving industrial equipment, explore practical recovery technologies and understand the potential energy, cost and emissions benefits.</p>
+      <div class="hero-actions">
+        <button class="btn" id="heroStart">Analyse waste heat <span>→</span></button>
+        <button class="btn btn-outline" id="loadDemo">Load demo data</button>
+      </div>
+      <p class="micro-note">Software-based decision-support prototype · Uses selected equipment profiles and sample assumptions</p>
+    </div>
+    <aside class="hero-panel">
+      <div class="orb">♨</div>
+      <p class="eyebrow">THE OPPORTUNITY</p>
+      <h2>Waste heat is a resource that can be put to work.</h2>
+      <p>Recover suitable heat for water heating, process preheating, steam generation or other useful applications.</p>
+      <div class="hero-tags"><span>Energy efficiency</span><span>Cost awareness</span><span>Lower emissions</span></div>
+    </aside>
+  </section>
 
-<section class="section" id="calculator">
-    <h2>Waste Heat Recovery Calculator</h2>
+  <section class="container section" id="dashboard">
+    <div class="section-heading">
+      <div><p class="eyebrow">AT A GLANCE</p><h2>Analysis dashboard</h2></div>
+      <span class="status-pill" id="dashboardStatus">Awaiting analysis</span>
+    </div>
+    <div class="stats-grid">
+      <article class="stat-card"><span class="stat-icon">♨</span><p>Estimated recoverable thermal power</p><strong id="dPower">— kW</strong><small>Average while operating</small></article>
+      <article class="stat-card"><span class="stat-icon">↗</span><p>Potential daily recovered energy</p><strong id="dEnergy">— kWh</strong><small>Based on operating hours</small></article>
+      <article class="stat-card"><span class="stat-icon">₹</span><p>Potential daily cost benefit</p><strong id="dSavings">₹—</strong><small>Assumes equivalent energy displacement</small></article>
+      <article class="stat-card"><span class="stat-icon">◎</span><p>Potential daily CO₂ avoided</p><strong id="dCarbon">— kg</strong><small>Based on preset emissions factor</small></article>
+    </div>
+    <p class="updated" id="lastUpdated">Run a calculation to populate the dashboard.</p>
+  </section>
 
-    <div class="calculator-grid">
-
-        <div class="card">
-            <h3>Operating Parameters</h3>
-
-            <label>Equipment Type</label>
+  <section class="container section" id="calculator">
+    <div class="section-heading">
+      <div><p class="eyebrow">WASTE HEAT ASSESSMENT</p><h2>Waste heat calculator</h2><p class="section-intro">Select equipment type and preferred heat use. Technical constants are automatically selected and locked. Recovery efficiency is shown in the results.</p></div>
+    </div>
+    <div class="calc-layout">
+      <form class="panel" id="heatForm" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="machineType">Equipment type</label>
             <select id="machineType">
-                <option value="furnace">Industrial Furnace</option>
-                <option value="boiler">Boiler</option>
-                <option value="compressor">Air Compressor</option>
-                <option value="generator">Generator</option>
-                <option value="oven">Industrial Oven</option>
-                <option value="other">Other Equipment</option>
+              <option value="furnace">Industrial furnace</option>
+              <option value="boiler">Boiler / flue gas</option>
+              <option value="compressor">Air compressor</option>
+              <option value="generator">Diesel generator</option>
+              <option value="oven">Industrial oven / dryer</option>
+              <option value="other">Other equipment</option>
             </select>
-
-            <label>Preferred Heat Application</label>
+          </div>
+          <div class="field"><label for="application">Preferred heat use</label>
             <select id="application">
-                <option value="water">Water Heating</option>
-                <option value="preheat">Air Preheating</option>
-                <option value="steam">Steam Generation</option>
-                <option value="power">Electricity Generation</option>
-                <option value="unsure">Not Sure</option>
+              <option value="water">Hot water / washing</option>
+              <option value="preheat">Process or air preheating</option>
+              <option value="steam">Steam / process heating</option>
+              <option value="power">Electricity generation</option>
+              <option value="unsure">Not sure — recommend one</option>
             </select>
-
-            <label>Operating Hours per Day</label>
-            <input type="number" id="hours" value="8" min="1" max="24">
-
-            <label>Energy Cost (₹ per kWh)</label>
-            <input type="number" id="energyCost" value="8" min="0">
+          </div>
+          <div class="field"><label for="hours">Operating hours per day</label><input type="number" id="hours" value="8" min="0.1" max="24" step="any" required></div>
+          <div class="field"><label for="energyCost">Value of displaced energy (₹/kWh)</label><input type="number" id="energyCost" value="8" min="0" step="any" required></div>
         </div>
 
-        <div class="card">
-            <h3>Automatic Technical Parameters</h3>
-
-            <label>Waste Stream Temperature (°C)</label>
-            <input id="lockedTemp" readonly>
-
-            <label>Reference Temperature (°C)</label>
-            <input id="lockedReference" readonly>
-
-            <label>Mass Flow Rate (kg/s)</label>
-            <input id="lockedFlow" readonly>
-
-            <label>Specific Heat Capacity (kJ/kg·K)</label>
-            <input id="lockedCp" readonly>
-
-            <label>Emissions Factor (kg CO₂/kWh)</label>
-            <input id="lockedEmission" readonly>
-
-            <label>Power Consumed (kW)</label>
-            <input id="lockedPowerConsumed" readonly>
+        <div class="locked-values">
+          <div class="locked-heading">
+            <div><h3>Automatic technical parameters</h3><p>Values update based on your equipment and preferred heat use.</p></div>
+            <span class="locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="locked-grid">
+            <div class="locked-field"><label for="lockedTemp">Waste stream temperature</label><input id="lockedTemp" type="text" readonly value="—"><small>°C</small></div>
+            <div class="locked-field"><label for="lockedReference">Reference temperature</label><input id="lockedReference" type="text" readonly value="—"><small>°C</small></div>
+            <div class="locked-field"><label for="lockedFlow">Mass flow rate</label><input id="lockedFlow" type="text" readonly value="—"><small>kg/s</small></div>
+            <div class="locked-field"><label for="lockedCp">Specific heat capacity</label><input id="lockedCp" type="text" readonly value="—"><small>kJ/kg·°C</small></div>
+            <div class="locked-field"><label for="lockedEmission">Emissions factor</label><input id="lockedEmission" type="text" readonly value="—"><small>kg CO₂/kWh</small></div>
+            <div class="locked-field"><label for="lockedPowerConsumed">Power consumed (constant)</label><input id="lockedPowerConsumed" type="text" readonly value="—"><small>kW</small></div>
+          </div>
+          <p class="locked-note">These preset values are read-only and cannot be edited manually. They are illustrative assumptions and should be validated with actual plant data.</p>
         </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">Calculate recovery <span>→</span></button>
+          <button type="button" class="btn btn-outline" id="demoButton">Use demo values</button>
+          <button type="button" class="text-button" id="resetButton">Reset</button>
+        </div>
+        <p class="error" id="errorMsg" role="alert"></p>
+        <p class="form-footnote">Only equipment type, preferred heat use, operating hours and energy value can be changed. The technical constants are displayed for transparency but remain locked. Recovery efficiency is calculated and displayed with the results.</p>
+      </form>
 
+      <aside class="panel result-panel">
+        <p class="eyebrow">YOUR ESTIMATE</p><h3>Recovery results</h3>
+        <div id="emptyResults" class="empty-state"><span>⌁</span><p>Enter equipment details and select <b>Calculate recovery</b> to see the estimated results.</p></div>
+        <div id="results" class="hidden">
+          <div class="result-grid">
+            <div class="result-box"><small>Available heat rate</small><strong id="rAvailable">—</strong></div>
+            <div class="result-box highlight"><small>Recoverable thermal power</small><strong id="rPower">—</strong></div>
+            <div class="result-box"><small>Estimated recovery efficiency</small><strong id="rEfficiency">—</strong></div>
+            <div class="result-box"><small>Daily recovered energy</small><strong id="rDaily">—</strong></div>
+            <div class="result-box"><small>Monthly recovered energy</small><strong id="rMonthly">—</strong></div>
+            <div class="result-box"><small>Estimated monthly benefit</small><strong id="rMonthlyRs">—</strong></div>
+            <div class="result-box"><small>Estimated yearly benefit</small><strong id="rYearlyRs">—</strong></div>
+            <div class="result-box"><small>Daily CO₂ potentially avoided</small><strong id="rCarbon">—</strong></div>
+            <div class="result-box"><small>Estimated yearly CO₂ avoided</small><strong id="rYearCarbon">—</strong></div>
+          </div>
+          <p class="result-explain" id="calculationNote"></p>
+          <button type="button" class="btn btn-full" id="printReport">Print / save report as PDF</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TOLERANCE SECTION -->
+  <section class="container section" id="tolerance">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ESTIMATION CONFIDENCE</p>
+        <h2>Uncertainty &amp; tolerance analysis</h2>
+        <p class="section-intro">A practical lower-to-upper estimate showing how assumed variation in technical parameters may affect recovery results.</p>
+      </div>
     </div>
 
-    <button class="button calculate" onclick="calculateHeat()">Calculate</button>
-</section>
+    <div class="panel tolerance-panel">
+      <div class="tolerance-intro">
+        <span class="locked-badge">ILLUSTRATIVE TOLERANCES</span>
+        <p>These assumed variations are used for this prototype and are not verified sensor specifications.</p>
+      </div>
 
-<section class="section" id="results">
-    <h2>Recovery Results</h2>
+      <div class="tolerance-assumptions">
+        <div class="result-box"><small>Waste &amp; reference temperature</small><strong>±5 °C</strong></div>
+        <div class="result-box"><small>Mass flow rate</small><strong>±5%</strong></div>
+        <div class="result-box"><small>Specific heat capacity</small><strong>±2%</strong></div>
+        <div class="result-box"><small>Recovery efficiency</small><strong>±5 percentage points</strong></div>
+      </div>
 
-    <div class="results-grid">
-        <div class="result-card">
-            <h3>Available Heat</h3>
-            <p id="availableHeat">0 kW</p>
+      <div id="toleranceEmpty" class="empty-state">
+        <span>±</span>
+        <p>Calculate a recovery scenario to see the lower, central and upper estimates.</p>
+      </div>
+
+      <div id="toleranceResults" class="hidden">
+        <h3 class="tolerance-subtitle">Recoverable thermal power</h3>
+        <div class="tolerance-range-grid">
+          <div class="result-box"><small>Lower estimate</small><strong id="tolPowerLow">—</strong></div>
+          <div class="result-box highlight"><small>Central estimate</small><strong id="tolPowerMid">—</strong></div>
+          <div class="result-box"><small>Upper estimate</small><strong id="tolPowerHigh">—</strong></div>
         </div>
 
-        <div class="result-card">
-            <h3>Recoverable Thermal Power</h3>
-            <p id="recoveredPower">0 kW</p>
+        <h3 class="tolerance-subtitle">Daily recovered energy</h3>
+        <div class="tolerance-range-grid">
+          <div class="result-box"><small>Lower estimate</small><strong id="tolEnergyLow">—</strong></div>
+          <div class="result-box highlight"><small>Central estimate</small><strong id="tolEnergyMid">—</strong></div>
+          <div class="result-box"><small>Upper estimate</small><strong id="tolEnergyHigh">—</strong></div>
         </div>
 
-        <div class="result-card">
-            <h3>Recovery Efficiency</h3>
-            <p id="efficiency">0%</p>
+        <h3 class="tolerance-subtitle">Monthly cost benefit</h3>
+        <div class="tolerance-range-grid">
+          <div class="result-box"><small>Lower estimate</small><strong id="tolSavingsLow">—</strong></div>
+          <div class="result-box highlight"><small>Central estimate</small><strong id="tolSavingsMid">—</strong></div>
+          <div class="result-box"><small>Upper estimate</small><strong id="tolSavingsHigh">—</strong></div>
         </div>
 
-        <div class="result-card">
-            <h3>Daily Recovered Energy</h3>
-            <p id="dailyEnergy">0 kWh</p>
+        <h3 class="tolerance-subtitle">Yearly CO₂ potentially avoided</h3>
+        <div class="tolerance-range-grid">
+          <div class="result-box"><small>Lower estimate</small><strong id="tolCarbonLow">—</strong></div>
+          <div class="result-box highlight"><small>Central estimate</small><strong id="tolCarbonMid">—</strong></div>
+          <div class="result-box"><small>Upper estimate</small><strong id="tolCarbonHigh">—</strong></div>
         </div>
+      </div>
 
-        <div class="result-card">
-            <h3>Monthly Recovered Energy</h3>
-            <p id="monthlyEnergy">0 kWh</p>
-        </div>
-
-        <div class="result-card">
-            <h3>Monthly Cost Savings</h3>
-            <p id="monthlySavings">₹0</p>
-        </div>
-
-        <div class="result-card">
-            <h3>Yearly Cost Savings</h3>
-            <p id="yearlySavings">₹0</p>
-        </div>
-
-        <div class="result-card">
-            <h3>Yearly CO₂ Reduction</h3>
-            <p id="yearlyCO2">0 kg</p>
-        </div>
+      <p class="micro-note tolerance-footnote">The lower and upper values use conservative combinations of the assumed input bounds. They are scenario bounds, not statistically validated confidence intervals. Actual results require measured plant data and equipment specifications.</p>
     </div>
-</section>
+  </section>
 
-<!-- TOLERANCE SECTION -->
-<section class="section" id="tolerance">
+  <section class="container section" id="recommendations">
+    <div class="section-heading"><div><p class="eyebrow">POTENTIAL NEXT STEPS</p><h2>Recovery recommendations</h2><p class="section-intro">Recommendations are screened using temperature, equipment type and the preferred use you selected.</p></div></div>
+    <div id="recommendationIntro" class="panel empty-state"><span>✧</span><p>Calculate a scenario to receive ranked recovery options and practical checks.</p></div>
+    <div id="recommendationsList" class="recommendation-grid hidden"></div>
+    <div class="notice"><b>Engineering check:</b> Final technology selection requires a site survey. Consider heat demand, distance to the heat user, stream cleanliness, pressure drop, materials, corrosion, safety, maintenance and installation cost.</div>
+  </section>
 
-    <h2>Uncertainty & Tolerance Analysis</h2>
-
-    <p class="section-description">
-        Industrial operating conditions and preset technical parameters can vary.
-        HEATWISE estimates a lower and upper range to show how this uncertainty
-        could affect the recovery results.
-    </p>
-
-    <div class="tolerance-grid">
-
-        <div class="card">
-            <h3>Applied Tolerances</h3>
-
-            <div class="tolerance-item">
-                <span>Waste Stream Temperature</span>
-                <strong>±5 °C</strong>
-            </div>
-
-            <div class="tolerance-item">
-                <span>Reference Temperature</span>
-                <strong>±5 °C</strong>
-            </div>
-
-            <div class="tolerance-item">
-                <span>Mass Flow Rate</span>
-                <strong>±5%</strong>
-            </div>
-
-            <div class="tolerance-item">
-                <span>Specific Heat Capacity</span>
-                <strong>±2%</strong>
-            </div>
-
-            <div class="tolerance-item">
-                <span>Recovery Efficiency</span>
-                <strong>±5 percentage points</strong>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>Recoverable Thermal Power Range</h3>
-
-            <div class="range-box">
-                <span>Lower Estimate</span>
-                <strong id="lowerPower">0 kW</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Central Estimate</span>
-                <strong id="centralPower">0 kW</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Upper Estimate</span>
-                <strong id="upperPower">0 kW</strong>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>Daily Energy Range</h3>
-
-            <div class="range-box">
-                <span>Lower Estimate</span>
-                <strong id="lowerEnergy">0 kWh</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Central Estimate</span>
-                <strong id="centralEnergy">0 kWh</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Upper Estimate</span>
-                <strong id="upperEnergy">0 kWh</strong>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>Monthly Savings Range</h3>
-
-            <div class="range-box">
-                <span>Lower Estimate</span>
-                <strong id="lowerSavings">₹0</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Central Estimate</span>
-                <strong id="centralSavings">₹0</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Upper Estimate</span>
-                <strong id="upperSavings">₹0</strong>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>Yearly CO₂ Reduction Range</h3>
-
-            <div class="range-box">
-                <span>Lower Estimate</span>
-                <strong id="lowerCO2">0 kg</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Central Estimate</span>
-                <strong id="centralCO2">0 kg</strong>
-            </div>
-
-            <div class="range-box">
-                <span>Upper Estimate</span>
-                <strong id="upperCO2">0 kg</strong>
-            </div>
-        </div>
-
+  <section class="container section" id="projection">
+    <div class="section-heading"><div><p class="eyebrow">ENERGY OUTLOOK</p><h2>Potential energy over time</h2><p class="section-intro">A simple projection assuming the same operating conditions each day.</p></div></div>
+    <div class="panel chart-panel">
+      <div class="chart-summary"><div><small>Daily estimate</small><strong id="chartDaily">— kWh</strong></div><div><small>30-day estimate</small><strong id="chartMonthly">— kWh</strong></div></div>
+      <canvas id="trendChart" aria-label="Projected recovered energy for seven days" role="img"></canvas>
+      <p class="micro-note">This is a constant-condition projection, not live monitoring or historical plant data.</p>
     </div>
+  </section>
 
-    <div class="card tolerance-note">
-        <h3>How to Interpret Tolerance</h3>
-        <p>
-            The central estimate is the calculated value using the selected
-            equipment profile. The lower and upper estimates are calculated
-            using conservative combinations of the parameter uncertainties.
-            Actual performance may differ depending on operating conditions,
-            equipment condition and measurement accuracy.
-        </p>
+  <section class="container section" id="method">
+    <div class="section-heading"><div><p class="eyebrow">TRANSPARENT CALCULATION</p><h2>How HEATWISE estimates recovery</h2></div></div>
+    <div class="method-grid">
+      <article class="panel"><span class="step">01</span><h3>Available heat rate</h3><div class="formula">Q̇ = ṁ × Cp × (T₁ − T₂)</div><p>Mass flow rate × specific heat capacity × temperature difference. With Cp in kJ/kg·°C, the result is kW.</p></article>
+      <article class="panel"><span class="step">02</span><h3>Recoverable thermal power</h3><div class="formula">Pᵣ = Q̇ × η</div><p>Available heat rate multiplied by the assumed recovery efficiency.</p></article>
+      <article class="panel"><span class="step">03</span><h3>Energy and benefits</h3><div class="formula">E = Pᵣ × operating hours</div><p>Estimated energy is multiplied by the entered energy value and emissions factor to estimate potential benefits.</p></article>
     </div>
+    <div class="notice"><b>Important assumptions:</b> This is a preliminary estimate, not a heat-transfer equipment design. It assumes steady flow, constant specific heat capacity and that the recovered thermal energy can displace an equivalent amount of purchased energy. Actual savings may be lower due to demand mismatch, system losses, downtime and project costs. No payback period is calculated because capital and maintenance costs are not included.</div>
+  </section>
+</main>
 
-</section>
-
-<section class="section" id="recommendations">
-    <h2>Recovery Recommendations</h2>
-    <div class="card">
-        <h3 id="recommendationTitle">Recommended System</h3>
-        <p id="recommendationText">
-            Select equipment and application to receive a recommendation.
-        </p>
-    </div>
-</section>
-
-<section class="section">
-    <h2>Energy Projection</h2>
-    <div class="card">
-        <canvas id="energyChart"></canvas>
-    </div>
-</section>
-
-<section class="section">
-    <h2>Formula Reference</h2>
-
-    <div class="card formula">
-        <h3>Available Heat</h3>
-        <p>Q = m × Cp × (T₁ − T₂)</p>
-
-        <h3>Recoverable Thermal Power</h3>
-        <p>Recovered Power = Available Heat × Recovery Efficiency</p>
-
-        <h3>Recovered Energy</h3>
-        <p>Energy = Power × Operating Hours</p>
-
-        <h3>Monthly Cost Savings</h3>
-        <p>Monthly Savings = Monthly Recovered Energy × Energy Cost</p>
-
-        <h3>CO₂ Reduction</h3>
-        <p>CO₂ Reduction = Recovered Energy × Emissions Factor</p>
-
-        <h3>Tolerance</h3>
-        <p>Lower Estimate = Minimum Possible Parameter Combination</p>
-        <p>Upper Estimate = Maximum Possible Parameter Combination</p>
-    </div>
-</section>
-
-<footer>
-    <p>HEATWISE | Industrial Waste Heat Recovery Estimation System</p>
-</footer>
-
+<footer><div class="container footer-inner"><a class="brand" href="#home">♨ HEAT<span>WISE</span></a><p>Turning industrial waste heat into a useful energy opportunity.</p><small>Hackathon software prototype · Estimates depend on input data and engineering validation.</small></div></footer>
 <script src="script.js"></script>
-
 </body>
 </html>
